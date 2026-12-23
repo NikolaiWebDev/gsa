@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Counter-Strike 2 — Mirage | Web</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="game"></div>
+
+<!-- MENU -->
+<div id="menu">
+  <div class="menu-bg"></div>
+  <div class="menu-panel">
+    <div class="logo">
+      <div class="logo-badge">CS2</div>
+      <div>
+        <h1>COUNTER-STRIKE <span>2</span></h1>
+        <p>WEB EDITION &mdash; КАРТА MIRAGE &middot; ИГРА ПРОТИВ БОТОВ</p>
+      </div>
+    </div>
+
+    <div class="menu-grid">
+      <div class="menu-col">
+        <div class="block-title">СТОРОНА</div>
+        <div class="side-row">
+          <button class="side-card ct active" data-side="CT">
+            <div class="side-icon">🛡️</div><b>СПЕЦНАЗ</b><span>CT &mdash; разминируй бомбу</span>
+          </button>
+          <button class="side-card t" data-side="T">
+            <div class="side-icon">💣</div><b>ТЕРРОРИСТЫ</b><span>T &mdash; заложи бомбу C4</span>
+          </button>
+        </div>
+
+        <div class="block-title">РЕЖИМ МАТЧА</div>
+        <div class="mode-row" id="modeRow">
+          <button data-mode="1">1 × 1</button>
+          <button data-mode="2">2 × 2</button>
+          <button data-mode="3">3 × 3</button>
+          <button data-mode="5" class="active">5 × 5</button>
+        </div>
+        <div class="hint-sm" id="modeHint">5 на 5 — классика: ты + 4 бота против 5 ботов</div>
+
+        <div class="block-title">ОСНОВНОЕ ОРУЖИЕ</div>
+        <div class="weapon-grid" id="weaponGrid"></div>
+
+        <div class="row2">
+          <div>
+            <div class="block-title">СЛОЖНОСТЬ БОТОВ</div>
+            <div class="seg-row" id="diffRow">
+              <button data-diff="0">Новобранец</button>
+              <button data-diff="1" class="active">Ветеран</button>
+              <button data-diff="2">Элита</button>
+            </div>
+          </div>
+          <div>
+            <div class="block-title">МАТЧ ДО</div>
+            <div class="seg-row" id="firstRow">
+              <button data-first="5">5 раундов</button>
+              <button data-first="9" class="active">9 раундов</button>
+              <button data-first="13">13 раундов</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="row2">
+          <label class="field">ТВОЙ ПОЗЫВНОЙ
+            <input id="playerName" value="Player" maxlength="16">
+          </label>
+          <label class="field"><span id="sensWord">МЫШЬ</span> <span id="sensVal">1.0</span>
+            <input id="sens" type="range" min="0.3" max="2.5" step="0.1" value="1">
+          </label>
+        </div>
+
+        <label class="ff-row"><input type="checkbox" id="ffToggle"><b>ОГОНЬ ПО СВОИМ</b><span>выключено по умолчанию — разрешить урон по союзникам от ваших пуль</span></label>
+        <button id="playBtn">▶ &nbsp;ИГРАТЬ НА MIRAGE</button>
+        <button id="fsBtnMenu" class="fs-btn">⛶ &nbsp;ПОЛНЫЙ ЭКРАН</button>
+        <div class="menu-note">Раунд: террористы закладывают C4 на A или B, спецназ должен разминировать. Победа — зачистка команды, взорванная бомба или таймер.</div>
+      </div>
+
+      <div class="menu-col right">
+        <div class="map-card">
+          <canvas id="previewMap" width="320" height="320"></canvas>
+          <div class="map-labels"><span class="lab-b">B &mdash; ПЛЭНТ</span><span class="lab-a">A &mdash; ПЛЭНТ</span></div>
+          <div class="map-name">MIRAGE <small>песочный город, мид, дворец, коннектор, апартаменты</small></div>
+        </div>
+        <div class="controls-card">
+          <div class="block-title">УПРАВЛЕНИЕ</div>
+          <div class="controls">
+            <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> движение</span>
+            <span><kbd>Mouse</kbd> обзор &nbsp; <kbd>ЛКМ</kbd> огонь</span>
+            <span><kbd>R</kbd> перезарядка</span>
+            <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> оружие &nbsp; <kbd>4</kbd> гранаты</span>
+            <span><kbd>Shift</kbd> бег &nbsp; <kbd>Ctrl</kbd> присед &nbsp; <kbd>Space</kbd> прыжок</span>
+            <span><kbd>ПКМ</kbd> прицел / AWP-скоп</span>
+            <span><kbd>E</kbd> держать: плант / дефьюз &nbsp; <kbd>B</kbd> закупка</span>
+            <span><kbd>Tab</kbd> счёт &nbsp; <kbd>Esc</kbd> пауза</span>
+            <span><kbd>Q</kbd>/<kbd>E</kbd> бот после смерти &nbsp; <kbd>F</kbd> вселиться в бота</span>
+          </div>
+          <div class="rules">
+            <b>Правила как в CS2:</b> заморозка на закупку →
+            T идёт на A/B и ставит C4 (E, 3 сек) → бомба взрывается через 40 сек,
+            CT может дефьюзить (E, 10 сек / 5 сек с китом). Деньги за убийства и победы, закуп (B) на старте раунда.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <canvas id="minimap" width="170" height="170"></canvas>
+  <div id="aliveBars">
+    <div id="aliveCT" class="alive-row ct"></div>
+    <div id="aliveT" class="alive-row t"></div>
+  </div>
+
+  <div id="topBar">
+    <div class="score-box ct"><span id="scoreCT">0</span><small>CT</small></div>
+    <div id="timerBox"><div id="timer">1:45</div><div id="roundLabel">РАУНД 1</div><div id="bombTimer" class="hidden">💣</div></div>
+    <div class="score-box t"><small>T</small><span id="scoreT">0</span></div>
+  </div>
+
+  <div id="killfeed"></div>
+  <div id="centerMsg"></div>
+  <div id="hint" class="hidden"></div>
+
+  <div id="progressWrap" class="hidden"><div id="progressLabel">ПЛАНТ БОМБЫ...</div><div class="progress-bg"><div id="progressBar"></div></div></div>
+
+  <div id="crosshair"><span class="ch t"></span><span class="ch b"></span><span class="ch l"></span><span class="ch r"></span><span class="ch dot"></span></div>
+  <div id="hitmarker">✕</div>
+  <div id="scope"><div class="scope-h"></div><div class="scope-v"></div></div>
+  <div id="flashbang"></div>
+  <div id="damageVignette"></div>
+  <div id="dmgDir"></div>
+
+  <div id="bottomLeft">
+    <div class="hp-row"><span class="hp-icon">🧍</span><span id="hpNum">100</span><div class="bar-bg"><div id="hpBar"></div></div></div>
+    <div class="hp-row armor-row"><span class="hp-icon">🦺</span><span id="armorNum">0</span><div class="bar-bg armor"><div id="armorBar"></div></div><span id="kitTag" class="hidden">ДЕФЬЮЗ-КИТ</span></div>
+    <div id="bombCarried" class="hidden">💣</div>
+  </div>
+
+  <div id="bottomRight">
+    <div id="money">$800</div>
+    <div id="ammo"><span id="ammoMag">20</span><span id="ammoRes">/ 80</span></div>
+    <div id="weaponName">Glock-18</div>
+    <div id="reloadHint" class="hidden">ПЕРЕЗАРЯДКА… [R]</div>
+  </div>
+
+  <div id="weaponSlots"></div>
+  <div id="specTag" class="hidden">ТЫ МЁРТВ — [Q] / [E] другой союзный бот · [F] вселиться в него</div>
+
+  <!-- Сенсорное управление: показывается только на телефоне/планшете -->
+  <div id="touchUI">
+    <div id="joyBase"><div id="joyKnob"></div></div>
+    <div id="tFireZone"></div>
+    <button id="tFire" class="tbtn">ОГОНЬ</button>
+    <button id="tJump" class="tbtn">ПРЫЖОК</button>
+    <button id="tCrouch" class="tbtn">ПРИСЕД</button>
+    <button id="tAds" class="tbtn">ПРИЦЕЛ</button>
+    <button id="tReload" class="tbtn">R</button>
+    <button id="tWeapon" class="tbtn">ОРУЖИЕ</button>
+    <button id="tBuy" class="tbtn">ЗАКУП</button>
+    <button id="tInteract" class="tbtn">E</button>
+    <div id="grenadePicker" class="hiddenT">
+      <button class="gp-btn" data-type="he">💥 ОСКОЛ ×1</button>
+      <button class="gp-btn" data-type="flash">⚡ СВЕТ ×1</button>
+      <button class="gp-btn" data-type="smoke">🌫️ ДЫМ ×1</button>
+    </div>
+    <button id="tPause" class="tbtn small">❚❚</button>
+    <button id="tFull" class="tbtn small">⛶</button>
+    <button id="tSpecPrev" class="tbtn small">◀</button>
+    <button id="tPossess" class="tbtn wide hiddenT">ВСЕЛИТЬСЯ [F]</button>
+  </div>
+  <div id="rotateHint">Поверни телефон горизонтально — так играть намного удобнее</div>
+</div>
+
+<!-- SCOREBOARD -->
+<div id="scoreboard" class="hidden"><div class="sb-title">MIRAGE — СЧЁТ</div><div id="sbBody"></div></div>
+
+<!-- BUY -->
+<div id="buyMenu" class="hidden">
+  <div class="buy-panel">
+    <div class="buy-head"><h2>ЗАКУПКА</h2><span id="buyMoney">$800</span></div>
+    <div class="buy-sub">Покупка доступна в начале раунда. После выбора нажми «Готово».</div>
+    <div id="buyGrid"></div>
+    <button id="buyClose">ГОТОВО [B] ▶</button>
+  </div>
+</div>
+
+<!-- PAUSE -->
+<div id="pause" class="hidden">
+  <div class="pause-panel">
+    <h2>ПАУЗА</h2>
+    <button id="resumeBtn">▶ ПРОДОЛЖИТЬ</button>
+    <button id="fsBtnPause">⛶ ПОЛНЫЙ ЭКРАН</button>
+    <button id="restartBtn">↻ ЗАНОВО МАТЧ</button>
+    <button id="quitBtn">✕ В МЕНЮ</button>
+    <label class="field"><span id="sens2Word">МЫШЬ</span> <input id="sens2" type="range" min="0.3" max="2.5" step="0.1" value="1"></label>
+  </div>
+</div>
+
+<!-- ROUND / MATCH END -->
+<div id="roundBanner" class="hidden"><div id="roundBannerTitle"></div><div id="roundBannerSub"></div></div>
+<div id="matchEnd" class="hidden">
+  <div class="pause-panel big">
+    <div id="matchTitle">ПОБЕДА</div><div id="matchStats"></div>
+    <button id="againBtn">▶ ИГРАТЬ ЕЩЁ</button>
+    <button id="menuBtn2">В МЕНЮ</button>
+  </div>
+</div>
+
+<script src="three.min.js"></script>
+<script src="sounds.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

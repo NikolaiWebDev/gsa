@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>TEARDOWN WEB — разрушай всё</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="hud">
+    <div class="panel panel-left">
+      <div class="row"><span class="label">Мир</span> <span id="world" class="value">Стройка</span></div>
+      <div class="row"><span class="label">Инструмент</span> <span id="tool" class="value">🔨 <b>Кувалда</b></span></div>
+      <div class="row"><span class="label">Бомбы</span> <span id="bombs" class="value">15 / ∞</span></div>
+      <div class="row"><span class="label">Ракеты</span> <span id="rockets" class="value">10 / ∞</span></div>
+      <div id="fly" class="badge" style="display:none">✈ ПОЛЁТ</div>
+      <div id="night" class="badge badge-night" style="display:none">🌙 НОЧЬ</div>
+      <div class="hint">1 кувалда · 2 бомба · 3 плазморез · 4 ракетница · Tab смена</div>
+      <div class="hint">ЛКМ — применить · ПКМ / E — взорвать · R — перезарядка</div>
+      <div class="hint">N — заново · M — меню миров · T — день/ночь</div>
+      <div class="hint">WASD — ходьба · Space — прыжок · Shift — бег</div>
+      <div class="hint">Двойной Space — полёт: Space вверх, Ctrl вниз, Shift — ускорение</div>
+    </div>
+
+    <div class="panel panel-right">
+      <div class="title">РАЗРУШЕНО</div>
+      <div class="big"><span id="destroyed">0</span> <small>блоков</small></div>
+      <div class="big2"><span id="percent">0.0%</span></div>
+      <div class="progress"><div id="bar"></div></div>
+      <div id="fps" class="fps">— FPS</div>
+    </div>
+
+    <div id="crosshair"><span></span><span></span><span></span><span></span><i></i></div>
+    <div id="msg"></div>
+
+    <!-- Сенсорное управление (показывается на телефоне/планшете, body.touch-mode) -->
+    <div id="touchUI">
+      <div id="joyBase"><div id="joyKnob"></div></div>
+      <div id="toolSlots">
+        <button class="tbtn tslot" data-tool="0">🔨</button>
+        <button class="tbtn tslot" data-tool="1">💣</button>
+        <button class="tbtn tslot" data-tool="2">🔫</button>
+        <button class="tbtn tslot" data-tool="3">🚀</button>
+      </div>
+      <button id="tPause" class="tbtn">☰</button>
+      <button id="tFull" class="tbtn">⛶</button>
+      <button id="tDayNight" class="tbtn">🌙</button>
+      <button id="tReset" class="tbtn">♻️</button>
+      <button id="tFire" class="tbtn">🎯<small>ОГОНЬ</small></button>
+      <button id="tSwitch" class="tbtn">🔄<small>ОРУЖИЕ</small></button>
+      <button id="tJump" class="tbtn">⤒<small>ПРЫЖОК</small></button>
+      <button id="tDown" class="tbtn">⤓<small>ВНИЗ</small></button>
+      <button id="tBoom" class="tbtn">💥</button>
+      <button id="tReload" class="tbtn">⟳</button>
+    </div>
+  </div>
+
+  <div id="start" class="overlay">
+    <div class="card">
+      <div class="logo">TEARDOWN <span>WEB</span></div>
+      <div class="tagline">Разрушай абсолютно всё. Блок за блоком.</div>
+      <button id="playBtn">НАЧАТЬ РАЗРУШЕНИЕ</button>
+      <div class="controls kb-hints">
+        <div><b>WASD</b> — движение</div>
+        <div><b>Мышь</b> — осмотр</div>
+        <div><b>ЛКМ</b> — использовать инструмент</div>
+        <div><b>1 / 2 / 3 / 4</b> — кувалда / бомба / плазморез / ракетница</div>
+        <div><b>ПКМ или E</b> — подорвать все бомбы</div>
+        <div><b>Space</b> — прыжок, <b>Shift</b> — бег; в полёте — ускорение</div>
+        <div><b>Двойной Space</b> — полёт (Space вверх, Ctrl вниз)</div>
+        <div><b>R</b> — перезарядка, <b>N</b> — заново</div>
+        <div><b>M</b> — меню миров (стройка / средневековый замок)</div>
+        <div><b>T</b> — день / ночь (свечение неона и ламп)</div>
+      </div>
+      <div class="controls touch-hints">
+        <div><b>Стик слева</b> — движение (до упора — бег)</div>
+        <div><b>Свайп по экрану</b> — осмотр</div>
+        <div><b>🎯 ОГОНЬ</b> — использовать инструмент (держи — повтор)</div>
+        <div><b>⤒ Прыжок</b> — прыжок; двойное нажатие — полёт вкл/выкл</div>
+        <div><b>⤓ Вниз</b> — снижение в полёте (появляется в полёте)</div>
+        <div><b>🔄 / слоты сверху</b> — смена оружия · <b>💥</b> — подорвать бомбы · <b>⟳</b> — перезарядка</div>
+        <div><b>☰</b> — меню миров · <b>⛶</b> — во весь экран (убирает панель браузера)</div>
+        <div><b>🌙</b> — день/ночь (одна кнопка, подсвечена ночью) · <b>♻️</b> — восстановить мир</div>
+      </div>
+      <div class="small kb-hints">Кликни по кнопке — курсор захватится. Esc — пауза.</div>
+      <div class="small touch-hints">Коснись кнопки — и вперёд. Свайп по правой половине экрана крутит камеру.</div>
+    </div>
+  </div>
+
+  <div id="worldMenu" class="overlay" style="display:none">
+    <div class="card world-card">
+      <div class="logo small-logo">ВЫБОР МИРА</div>
+      <div class="tagline">Выбери локацию, которую хочешь разрушить</div>
+      <div id="worldList" class="world-list"></div>
+      <div class="small">Клик по миру · 1 / 2 — быстрый выбор · M или Esc — закрыть</div>
+    </div>
+  </div>
+
+  <div id="pause" class="overlay" style="display:none">
+    <div class="card">
+      <div class="logo small-logo">ПАУЗА</div>
+      <div class="tagline">Кликни по экрану, чтобы продолжить</div>
+    </div>
+  </div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/textures.js"></script>
+  <script src="js/mesher.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/viewmodel.js"></script>
+  <script src="js/glow.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
